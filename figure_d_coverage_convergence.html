@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fig. D — Coverage Convergence | VISION-EDA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #151515;
+    color: #d4d4d4;
+    font-family: 'Consolas', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+  .page-header {
+    width: 100%;
+    max-width: 860px;
+    background: #252526;
+    border-bottom: 2px solid #007acc;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 4px 4px 0 0;
+  }
+  .brand { color: #ff6600; font-weight: bold; font-size: 12px; letter-spacing: 1px; }
+  .card {
+    width: 100%;
+    max-width: 860px;
+    background: #1e1e1e;
+    border: 1px solid #3c3c3c;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 28px 32px 32px;
+  }
+  .fig-eyebrow { font-size: 10px; color: #569cd6; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; }
+  .fig-title { font-size: 16px; font-weight: bold; color: #ffffff; margin-bottom: 4px; font-family: 'Times New Roman', serif; }
+  .fig-sub { font-size: 12px; color: #808080; margin-bottom: 22px; font-family: 'Times New Roman', serif; font-style: italic; }
+  .legend-row { display: flex; gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #9cdcfe; font-family: 'Times New Roman', serif; }
+  .leg-box { width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0; }
+  .leg-line { width: 22px; height: 2px; flex-shrink: 0; }
+  .chart-wrap {
+    position: relative; width: 100%; height: 340px;
+    background: #141414; border: 1px solid #2d2d2d; border-radius: 4px; padding: 16px 12px 12px;
+  }
+  .divider { border: none; border-top: 1px solid #2d2d2d; margin: 22px 0 18px; }
+  .delta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .delta-card { background: #252526; border: 1px solid #3c3c3c; border-radius: 4px; padding: 12px 14px; }
+  .delta-label { font-size: 10px; color: #808080; letter-spacing: 0.5px; margin-bottom: 5px; text-transform: uppercase; }
+  .delta-val { font-size: 20px; font-weight: bold; color: #4ec9b0; }
+  .delta-val.neutral { color: #dcdcaa; }
+  .delta-val.blue { color: #569cd6; }
+  .delta-note { font-size: 10px; color: #569cd6; margin-top: 3px; }
+  .footnote { margin-top: 18px; font-size: 10px; color: #555; text-align: center; font-family: 'Times New Roman', serif; font-style: italic; }
+  .loop-timeline {
+    display: flex; gap: 0; margin-bottom: 20px;
+    border: 1px solid #2d2d2d; border-radius: 4px; overflow: hidden;
+  }
+  .loop-step {
+    flex: 1; padding: 8px 10px; background: #1a1a1a; border-right: 1px solid #2d2d2d;
+    text-align: center;
+  }
+  .loop-step:last-child { border-right: none; }
+  .loop-step.active { background: #0d2a47; }
+  .loop-num { font-size: 10px; color: #569cd6; }
+  .loop-branch { font-size: 13px; font-weight: bold; color: #4ec9b0; }
+  .loop-stmt { font-size: 11px; color: #569cd6; }
+  .loop-label { font-size: 9px; color: #555; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="brand">⚡ VISION-EDA</span>
+  <span style="color:#9cdcfe; font-size:11px;">Figure D &nbsp;|&nbsp; Multi-Agent Coverage Convergence</span>
+  <span style="font-size:10px; color:#555;">VISION-EDA Publication Export</span>
+</div>
+
+<div class="card">
+  <div class="fig-eyebrow">Figure D — Verification Coverage Convergence Analysis</div>
+  <div class="fig-title">Multi-agent coverage convergence over orchestration feedback loops</div>
+  <div class="fig-sub">Branch and statement coverage climbing through 3 auto-iterated loops until exceeding the 90% acceptance threshold</div>
+
+  <div class="loop-timeline">
+    <div class="loop-step">
+      <div class="loop-num">INIT</div>
+      <div class="loop-branch">64.5%</div>
+      <div class="loop-stmt">72.0%</div>
+      <div class="loop-label">Initial state</div>
+    </div>
+    <div class="loop-step active">
+      <div class="loop-num">LOOP 1</div>
+      <div class="loop-branch">81.2%</div>
+      <div class="loop-stmt">85.6%</div>
+      <div class="loop-label">AI injects stimuli</div>
+    </div>
+    <div class="loop-step active">
+      <div class="loop-num">LOOP 2</div>
+      <div class="loop-branch">89.4%</div>
+      <div class="loop-stmt">92.1%</div>
+      <div class="loop-label">Near threshold</div>
+    </div>
+    <div class="loop-step" style="background:#0d3331; border-color:#1e5c58;">
+      <div class="loop-num" style="color:#4ec9b0;">LOOP 3</div>
+      <div class="loop-branch">94.2%</div>
+      <div class="loop-stmt" style="color:#4ec9b0;">96.0%</div>
+      <div class="loop-label" style="color:#4ec9b0;">CLOSURE ✓</div>
+    </div>
+  </div>
+
+  <div class="legend-row">
+    <div class="legend-item"><div class="leg-box" style="background:#1D9E75;"></div>Branch coverage (%)</div>
+    <div class="legend-item"><div class="leg-box" style="background:#4a7fa5;"></div>Statement coverage (%)</div>
+    <div class="legend-item">
+      <div class="leg-line" style="background:#e24b4a; border-top: 2px dashed #e24b4a; height:0;"></div>
+      <span>90% acceptance threshold</span>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="chartD" role="img"
+      aria-label="Line chart showing branch coverage going from 64.5% to 94.2% and statement coverage from 72.0% to 96.0% across four loop stages, both exceeding the 90% red threshold line by loop 3.">
+      Branch: 64.5, 81.2, 89.4, 94.2%. Statement: 72.0, 85.6, 92.1, 96.0%. Threshold at 90%.
+    </canvas>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="delta-grid">
+    <div class="delta-card">
+      <div class="delta-label">Branch — final</div>
+      <div class="delta-val">94.2%</div>
+      <div class="delta-note">+29.7pp from init</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Statement — final</div>
+      <div class="delta-val blue">96.0%</div>
+      <div class="delta-note">+24.0pp from init</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Feedback loops</div>
+      <div class="delta-val neutral">3</div>
+      <div class="delta-note">Auto-orchestrated</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Threshold</div>
+      <div class="delta-val neutral">90%</div>
+      <div class="delta-note">Min acceptance</div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Fig. D — VISION-EDA: Verification and Intelligent Optimization System for EDA &nbsp;|&nbsp; Simulator: Icarus Verilog + Cocotb &nbsp;|&nbsp; Coverage: Statement & Branch structural metrics
+  </div>
+</div>
+
+<script>
+const GRID = 'rgba(255,255,255,0.06)';
+const TX   = '#808080';
+
+new Chart(document.getElementById('chartD'), {
+  type: 'line',
+  data: {
+    labels: ['Initial state', 'Loop 1', 'Loop 2', 'Loop 3 (closure)'],
+    datasets: [
+      {
+        label: 'Branch coverage (%)',
+        data: [64.5, 81.2, 89.4, 94.2],
+        borderColor: '#1D9E75',
+        backgroundColor: 'rgba(29,158,117,0.10)',
+        borderWidth: 2.5,
+        pointRadius: 7,
+        pointBackgroundColor: '#1D9E75',
+        pointBorderColor: '#0d3331',
+        pointBorderWidth: 2,
+        fill: true,
+        tension: 0.3
+      },
+      {
+        label: 'Statement coverage (%)',
+        data: [72.0, 85.6, 92.1, 96.0],
+        borderColor: '#4a7fa5',
+        backgroundColor: 'rgba(74,127,165,0.10)',
+        borderWidth: 2.5,
+        pointRadius: 7,
+        pointBackgroundColor: '#4a7fa5',
+        pointBorderColor: '#0d2a47',
+        pointBorderWidth: 2,
+        fill: true,
+        tension: 0.3
+      },
+      {
+        label: '90% acceptance threshold',
+        data: [90, 90, 90, 90],
+        borderColor: '#e24b4a',
+        borderDash: [6, 5],
+        borderWidth: 1.5,
+        pointRadius: 0,
+        fill: false
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#252526',
+        borderColor: '#3c3c3c',
+        borderWidth: 1,
+        titleColor: '#9cdcfe',
+        bodyColor: '#d4d4d4',
+        padding: 10,
+        callbacks: {
+          label: ctx => '  ' + ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%'
+        }
+      },
+      annotation: {}
+    },
+    scales: {
+      x: {
+        grid: { color: GRID },
+        ticks: { color: TX, font: { size: 12, family: 'Times New Roman, serif' }, autoSkip: false }
+      },
+      y: {
+        min: 55,
+        max: 100,
+        grid: { color: GRID },
+        ticks: {
+          color: TX,
+          font: { size: 12, family: 'Times New Roman, serif' },
+          callback: v => v + '%'
+        },
+        title: {
+          display: true,
+          text: 'Structural code coverage (%)',
+          color: '#569cd6',
+          font: { size: 12, family: 'Times New Roman, serif' }
+        }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

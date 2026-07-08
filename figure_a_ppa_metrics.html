@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fig. A — PPA Hardware Metrics | VISION-EDA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #151515;
+    color: #d4d4d4;
+    font-family: 'Consolas', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+  .page-header {
+    width: 100%;
+    max-width: 860px;
+    background: #252526;
+    border-bottom: 2px solid #007acc;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 4px 4px 0 0;
+  }
+  .brand { color: #ff6600; font-weight: bold; font-size: 12px; letter-spacing: 1px; }
+  .workspace { color: #9cdcfe; font-size: 11px; }
+  .card {
+    width: 100%;
+    max-width: 860px;
+    background: #1e1e1e;
+    border: 1px solid #3c3c3c;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 28px 32px 32px;
+  }
+  .fig-eyebrow {
+    font-size: 10px;
+    color: #569cd6;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .fig-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 4px;
+    font-family: 'Times New Roman', serif;
+  }
+  .fig-sub {
+    font-size: 12px;
+    color: #808080;
+    margin-bottom: 22px;
+    font-family: 'Times New Roman', serif;
+    font-style: italic;
+  }
+  .legend-row {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #9cdcfe;
+    font-family: 'Times New Roman', serif;
+  }
+  .leg-box {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    background: #141414;
+    border: 1px solid #2d2d2d;
+    border-radius: 4px;
+    padding: 16px 12px 12px;
+  }
+  .divider {
+    border: none;
+    border-top: 1px solid #2d2d2d;
+    margin: 22px 0 18px;
+  }
+  .delta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .delta-card {
+    background: #252526;
+    border: 1px solid #3c3c3c;
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+  .delta-label {
+    font-size: 10px;
+    color: #808080;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .delta-val {
+    font-size: 20px;
+    font-weight: bold;
+    color: #4ec9b0;
+  }
+  .delta-val.neutral { color: #808080; }
+  .delta-note {
+    font-size: 10px;
+    color: #569cd6;
+    margin-top: 3px;
+  }
+  .footnote {
+    margin-top: 18px;
+    font-size: 10px;
+    color: #555;
+    text-align: center;
+    font-family: 'Times New Roman', serif;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="brand">⚡ VISION-EDA</span>
+  <span class="workspace">Figure A &nbsp;|&nbsp; PPA Hardware Metrics</span>
+  <span style="font-size:10px; color:#555;">VISION-EDA Publication Export</span>
+</div>
+
+<div class="card">
+  <div class="fig-eyebrow">Figure A — Hardware Resource & Power Analysis</div>
+  <div class="fig-title">PPA hardware metrics — baseline vs VISION-EDA optimized</div>
+  <div class="fig-sub">Grouped bar comparison across Logic LUTs, Flip-Flops, Static Power, and Dynamic Power on Artix-7 xc7a35t target</div>
+
+  <div class="legend-row">
+    <div class="legend-item">
+      <div class="leg-box" style="background:#4a7fa5;"></div>
+      Baseline design
+    </div>
+    <div class="legend-item">
+      <div class="leg-box" style="background:#1D9E75;"></div>
+      VISION-EDA optimized
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="chartA" role="img"
+      aria-label="Grouped bar chart: Logic LUTs 480 vs 410, Flip-Flops 210 vs 210, Static Power 95 vs 95 mW, Dynamic Power 160 vs 112 mW">
+      Baseline: LUTs 480, FF 210, Static 95mW, Dynamic 160mW. Optimized: LUTs 410, FF 210, Static 95mW, Dynamic 112mW.
+    </canvas>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="delta-grid">
+    <div class="delta-card">
+      <div class="delta-label">Logic LUTs</div>
+      <div class="delta-val">-14.6%</div>
+      <div class="delta-note">480 → 410</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Flip-Flops</div>
+      <div class="delta-val neutral">0%</div>
+      <div class="delta-note">210 → 210</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Static power</div>
+      <div class="delta-val neutral">0%</div>
+      <div class="delta-note">95 → 95 mW</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Dynamic power</div>
+      <div class="delta-val">-30.0%</div>
+      <div class="delta-note">160 → 112 mW</div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Fig. A — VISION-EDA: Verification and Intelligent Optimization System for EDA &nbsp;|&nbsp; Target: Artix-7 (xc7a35t-1cpg236) &nbsp;|&nbsp; Tool: Xilinx Vivado 2024.1
+  </div>
+</div>
+
+<script>
+const GRID = 'rgba(255,255,255,0.06)';
+const TX   = '#808080';
+new Chart(document.getElementById('chartA'), {
+  type: 'bar',
+  data: {
+    labels: ['Logic LUTs', 'Flip-Flops', 'Static power (mW)', 'Dynamic power (mW)'],
+    datasets: [
+      {
+        label: 'Baseline',
+        data: [480, 210, 95, 160],
+        backgroundColor: '#4a7fa5',
+        borderRadius: 3,
+        borderSkipped: false
+      },
+      {
+        label: 'VISION-EDA Optimized',
+        data: [410, 210, 95, 112],
+        backgroundColor: '#1D9E75',
+        borderRadius: 3,
+        borderSkipped: false
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#252526',
+        borderColor: '#3c3c3c',
+        borderWidth: 1,
+        titleColor: '#9cdcfe',
+        bodyColor: '#d4d4d4',
+        padding: 10,
+        callbacks: { label: ctx => '  ' + ctx.dataset.label + ': ' + ctx.parsed.y }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: GRID },
+        ticks: { color: TX, font: { size: 12, family: 'Times New Roman, serif' }, autoSkip: false }
+      },
+      y: {
+        grid: { color: GRID },
+        ticks: { color: TX, font: { size: 12, family: 'Times New Roman, serif' } },
+        beginAtZero: true,
+        title: { display: true, text: 'Count / Power (mW)', color: '#569cd6', font: { size: 12, family: 'Times New Roman, serif' } }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

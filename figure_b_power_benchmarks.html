@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fig. B — Dynamic Power Benchmarks | VISION-EDA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #151515;
+    color: #d4d4d4;
+    font-family: 'Consolas', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+  .page-header {
+    width: 100%;
+    max-width: 860px;
+    background: #252526;
+    border-bottom: 2px solid #007acc;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 4px 4px 0 0;
+  }
+  .brand { color: #ff6600; font-weight: bold; font-size: 12px; letter-spacing: 1px; }
+  .card {
+    width: 100%;
+    max-width: 860px;
+    background: #1e1e1e;
+    border: 1px solid #3c3c3c;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 28px 32px 32px;
+  }
+  .fig-eyebrow { font-size: 10px; color: #569cd6; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; }
+  .fig-title { font-size: 16px; font-weight: bold; color: #ffffff; margin-bottom: 4px; font-family: 'Times New Roman', serif; }
+  .fig-sub { font-size: 12px; color: #808080; margin-bottom: 22px; font-family: 'Times New Roman', serif; font-style: italic; }
+  .legend-row { display: flex; gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #9cdcfe; font-family: 'Times New Roman', serif; }
+  .leg-box { width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0; }
+  .chart-wrap {
+    position: relative; width: 100%; height: 320px;
+    background: #141414; border: 1px solid #2d2d2d; border-radius: 4px; padding: 16px 12px 12px;
+  }
+  .divider { border: none; border-top: 1px solid #2d2d2d; margin: 22px 0 18px; }
+  .delta-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .delta-card {
+    background: #252526; border: 1px solid #3c3c3c; border-radius: 4px; padding: 12px 10px;
+  }
+  .delta-label { font-size: 10px; color: #808080; letter-spacing: 0.5px; margin-bottom: 5px; text-transform: uppercase; }
+  .delta-val { font-size: 18px; font-weight: bold; color: #4ec9b0; }
+  .delta-note { font-size: 10px; color: #569cd6; margin-top: 3px; }
+  .footnote { margin-top: 18px; font-size: 10px; color: #555; text-align: center; font-family: 'Times New Roman', serif; font-style: italic; }
+  .annotation-bar {
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+    background: #0d2a47; border: 1px solid #1a4a7a; border-radius: 4px;
+    padding: 8px 12px; margin-bottom: 18px;
+  }
+  .ann-dot { width: 8px; height: 8px; border-radius: 50%; background: #dcdcaa; flex-shrink: 0; }
+  .ann-text { font-size: 11px; color: #9cdcfe; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="brand">⚡ VISION-EDA</span>
+  <span style="color:#9cdcfe; font-size:11px;">Figure B &nbsp;|&nbsp; Dynamic Power Benchmarks</span>
+  <span style="font-size:10px; color:#555;">VISION-EDA Publication Export</span>
+</div>
+
+<div class="card">
+  <div class="fig-eyebrow">Figure B — Benchmark Power Dissipation Analysis</div>
+  <div class="fig-title">Dynamic power dissipation across hardware benchmark circuits</div>
+  <div class="fig-sub">ALU, Counter, UART, FIFO, FSM — absolute watts before and after VISION-EDA clock gating + data gating injection</div>
+
+  <div class="annotation-bar">
+    <div class="ann-dot"></div>
+    <div class="ann-text">Optimizations applied: Integrated Clock Gating (ICG) + Operand Isolation (Data Gating) via AST mutation pipeline</div>
+  </div>
+
+  <div class="legend-row">
+    <div class="legend-item"><div class="leg-box" style="background:#4a7fa5;"></div>Baseline design (W)</div>
+    <div class="legend-item"><div class="leg-box" style="background:#1D9E75;"></div>VISION-EDA optimized (W)</div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="chartB" role="img"
+      aria-label="Grouped bar chart of dynamic power in watts for five benchmarks. ALU 0.52 vs 0.44, Counter 0.34 vs 0.30, UART 0.61 vs 0.53, FIFO 0.71 vs 0.56, FSM 0.43 vs 0.39">
+      ALU: 0.52→0.44W. Counter: 0.34→0.30W. UART: 0.61→0.53W. FIFO: 0.71→0.56W. FSM: 0.43→0.39W.
+    </canvas>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="delta-grid">
+    <div class="delta-card">
+      <div class="delta-label">ALU</div>
+      <div class="delta-val">-15.4%</div>
+      <div class="delta-note">0.52 → 0.44 W</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Counter</div>
+      <div class="delta-val">-11.8%</div>
+      <div class="delta-note">0.34 → 0.30 W</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">UART</div>
+      <div class="delta-val">-13.1%</div>
+      <div class="delta-note">0.61 → 0.53 W</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">FIFO</div>
+      <div class="delta-val">-21.1%</div>
+      <div class="delta-note">0.71 → 0.56 W</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">FSM</div>
+      <div class="delta-val">-9.3%</div>
+      <div class="delta-note">0.43 → 0.39 W</div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Fig. B — VISION-EDA: Verification and Intelligent Optimization System for EDA &nbsp;|&nbsp; Target: Artix-7 (xc7a35t-1cpg236) &nbsp;|&nbsp; Synthesis: Xilinx Vivado 2024.1
+  </div>
+</div>
+
+<script>
+const GRID = 'rgba(255,255,255,0.06)';
+const TX   = '#808080';
+new Chart(document.getElementById('chartB'), {
+  type: 'bar',
+  data: {
+    labels: ['ALU', 'Counter', 'UART', 'FIFO', 'FSM'],
+    datasets: [
+      {
+        label: 'Baseline (W)',
+        data: [0.52, 0.34, 0.61, 0.71, 0.43],
+        backgroundColor: '#4a7fa5',
+        borderRadius: 3,
+        borderSkipped: false
+      },
+      {
+        label: 'VISION-EDA Optimized (W)',
+        data: [0.44, 0.30, 0.53, 0.56, 0.39],
+        backgroundColor: '#1D9E75',
+        borderRadius: 3,
+        borderSkipped: false
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#252526',
+        borderColor: '#3c3c3c',
+        borderWidth: 1,
+        titleColor: '#9cdcfe',
+        bodyColor: '#d4d4d4',
+        padding: 10,
+        callbacks: {
+          label: ctx => '  ' + ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + ' W'
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: GRID },
+        ticks: { color: TX, font: { size: 13, family: 'Times New Roman, serif' } }
+      },
+      y: {
+        grid: { color: GRID },
+        min: 0,
+        max: 0.85,
+        ticks: {
+          color: TX,
+          font: { size: 12, family: 'Times New Roman, serif' },
+          callback: v => v.toFixed(2) + ' W'
+        },
+        title: {
+          display: true,
+          text: 'Dynamic power (Watts)',
+          color: '#569cd6',
+          font: { size: 12, family: 'Times New Roman, serif' }
+        }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Consolas', 'Courier New', monospace; background: #1a1a1a; color: #cccccc; }
+
+.eda-root { display: flex; flex-direction: column; height: 100vh; min-height: 700px; background: #1a1a1a; font-size: 12px; }
+
+.title-bar { background: #2d2d2d; border-bottom: 1px solid #3c3c3c; padding: 0 12px; height: 32px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.title-bar-brand { color: #569cd6; font-weight: bold; font-size: 11px; letter-spacing: 1px; }
+.title-bar-path { color: #808080; font-size: 11px; }
+.title-bar-actions { margin-left: auto; display: flex; gap: 2px; }
+.win-btn { width: 16px; height: 16px; border-radius: 50%; border: none; cursor: pointer; }
+.win-btn.min { background: #f5a623; }
+.win-btn.max { background: #7ed321; }
+.win-btn.cls { background: #d0021b; }
+
+.menu-bar { background: #2d2d2d; border-bottom: 1px solid #3c3c3c; padding: 0 8px; height: 26px; display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.menu-item { padding: 3px 10px; font-size: 11px; color: #cccccc; cursor: pointer; border-radius: 3px; }
+.menu-item:hover { background: #094771; color: #fff; }
+
+.toolbar { background: #252526; border-bottom: 1px solid #3c3c3c; padding: 4px 8px; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.tb-btn { background: #3c3c3c; border: 1px solid #4c4c4c; color: #cccccc; padding: 4px 10px; font-size: 11px; font-family: monospace; cursor: pointer; border-radius: 3px; display: flex; align-items: center; gap: 5px; }
+.tb-btn:hover { background: #094771; border-color: #007acc; }
+.tb-btn.active { background: #007acc; border-color: #1c97ea; color: #fff; }
+.tb-sep { width: 1px; height: 20px; background: #4c4c4c; margin: 0 4px; }
+.tb-label { font-size: 10px; color: #808080; letter-spacing: 0.5px; }
+
+.main-area { display: flex; flex: 1; overflow: hidden; }
+
+.sidebar { width: 220px; background: #252526; border-right: 1px solid #3c3c3c; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+.sidebar-section { border-bottom: 1px solid #3c3c3c; }
+.sidebar-header { background: #2d2d2d; padding: 6px 10px; font-size: 10px; color: #bbb; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.sidebar-header i { font-size: 13px; }
+.sidebar-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.sidebar-label { font-size: 10px; color: #808080; margin-bottom: 2px; }
+.sidebar-select { background: #3c3c3c; border: 1px solid #555; color: #cccccc; padding: 4px 6px; font-size: 11px; font-family: monospace; width: 100%; border-radius: 3px; }
+.sidebar-select:focus { outline: none; border-color: #007acc; }
+.sidebar-input { background: #3c3c3c; border: 1px solid #555; color: #569cd6; padding: 4px 6px; font-size: 11px; font-family: monospace; width: 100%; border-radius: 3px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.status-dot.ok { background: #4ec9b0; }
+.status-dot.warn { background: #dcdcaa; }
+.status-row { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #9cdcfe; }
+
+.center { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.tab-bar { background: #2d2d2d; border-bottom: 1px solid #3c3c3c; display: flex; align-items: stretch; flex-shrink: 0; padding-top: 4px; }
+.tab { padding: 6px 16px; font-size: 11px; color: #808080; cursor: pointer; border-top: 1px solid transparent; border-right: 1px solid #3c3c3c; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.tab:hover { color: #cccccc; background: #303030; }
+.tab.active { background: #1a1a1a; color: #ffffff; border-top: 1px solid #007acc; border-bottom: 1px solid #1a1a1a; }
+.tab i { font-size: 13px; }
+
+.workspace { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+.tab-content { flex: 1; overflow-y: auto; padding: 16px; display: none; }
+.tab-content.active { display: flex; flex-direction: column; gap: 12px; }
+
+.panel { background: #252526; border: 1px solid #3c3c3c; border-radius: 4px; }
+.panel-header { background: #2d2d2d; border-bottom: 1px solid #3c3c3c; padding: 7px 12px; font-size: 10px; color: #569cd6; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+.panel-header i { font-size: 14px; }
+.panel-body { padding: 12px; }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+.code-area { background: #0d0d0d; border: 1px solid #3c3c3c; font-family: 'Consolas', monospace; font-size: 11px; color: #d4d4d4; padding: 10px; border-radius: 3px; height: 160px; overflow-y: auto; line-height: 1.6; }
+.code-line { display: flex; gap: 12px; }
+.ln { color: #4c4c4c; min-width: 20px; text-align: right; user-select: none; }
+.kw { color: #569cd6; }
+.fn { color: #dcdcaa; }
+.str { color: #ce9178; }
+.cm { color: #6a9955; }
+.num { color: #b5cea8; }
+.var { color: #9cdcfe; }
+
+.console-area { background: #0d0d0d; border: 1px solid #3c3c3c; font-size: 11px; padding: 10px; border-radius: 3px; height: 120px; overflow-y: auto; line-height: 1.8; font-family: 'Consolas', monospace; }
+.c-ok { color: #4ec9b0; }
+.c-info { color: #569cd6; }
+.c-warn { color: #dcdcaa; }
+.c-err { color: #f44747; }
+.c-cmd { color: #9cdcfe; }
+
+.metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.metric-card { background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 4px; padding: 10px; text-align: center; }
+.metric-val { font-size: 20px; font-weight: bold; color: #9cdcfe; }
+.metric-val.green { color: #4ec9b0; }
+.metric-val.orange { color: #ce9178; }
+.metric-val.yellow { color: #dcdcaa; }
+.metric-label { font-size: 9px; color: #808080; margin-top: 3px; letter-spacing: 0.5px; }
+.metric-delta { font-size: 10px; color: #4ec9b0; }
+.metric-delta.neg { color: #f44747; }
+
+.progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.progress-label { font-size: 10px; color: #9cdcfe; min-width: 120px; }
+.progress-bar-bg { flex: 1; height: 8px; background: #3c3c3c; border-radius: 4px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: #007acc; border-radius: 4px; }
+.progress-bar-fill.green { background: #4ec9b0; }
+.progress-bar-fill.orange { background: #ce9178; }
+.progress-pct { font-size: 10px; color: #dcdcaa; min-width: 35px; text-align: right; }
+
+.chart-area { background: #1a1a1a; border: 1px solid #3c3c3c; border-radius: 4px; padding: 10px; }
+.chart-bars { display: flex; align-items: flex-end; gap: 16px; height: 130px; padding: 0 8px; }
+.bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bars { display: flex; gap: 3px; align-items: flex-end; height: 110px; }
+.bar { width: 14px; border-radius: 2px 2px 0 0; transition: opacity 0.2s; }
+.bar:hover { opacity: 0.7; }
+.bar-label { font-size: 9px; color: #808080; text-align: center; }
+.chart-legend { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #9cdcfe; }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+.scatter-area { background: #1a1a1a; border: 1px solid #3c3c3c; border-radius: 4px; overflow: hidden; }
+
+.coverage-line { display: flex; align-items: center; gap: 0; height: 100px; padding: 8px; }
+
+.agent-card { background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 4px; padding: 10px; }
+.agent-name { font-size: 11px; color: #dcdcaa; font-weight: bold; margin-bottom: 4px; }
+.agent-status { font-size: 10px; display: flex; align-items: center; gap: 5px; }
+.badge { padding: 2px 7px; border-radius: 3px; font-size: 9px; letter-spacing: 0.5px; }
+.badge-ok { background: #0d3331; color: #4ec9b0; border: 1px solid #1e5c58; }
+.badge-wait { background: #332d0d; color: #dcdcaa; border: 1px solid #5c520d; }
+.badge-run { background: #0d2a47; color: #569cd6; border: 1px solid #0f4a80; }
+
+.file-drop { border: 1px dashed #555; border-radius: 4px; padding: 20px; text-align: center; background: #1a1a1a; cursor: pointer; transition: border-color 0.2s; }
+.file-drop:hover { border-color: #007acc; background: #0d2a47; }
+.file-drop-icon { font-size: 24px; color: #569cd6; margin-bottom: 6px; }
+.file-drop-text { font-size: 11px; color: #808080; }
+
+.run-btn { background: #007acc; border: none; color: #fff; padding: 7px 14px; font-size: 11px; font-family: monospace; cursor: pointer; border-radius: 3px; display: flex; align-items: center; gap: 6px; }
+.run-btn:hover { background: #1c97ea; }
+.run-btn.orange { background: #ce9178; color: #1a1a1a; }
+.run-btn.orange:hover { background: #e8a882; }
+
+.status-bar { background: #007acc; padding: 2px 12px; font-size: 10px; color: #fff; display: flex; gap: 16px; align-items: center; flex-shrink: 0; }
+.sb-item { display: flex; align-items: center; gap: 5px; opacity: 0.9; }
+
+.section-title { font-size: 10px; color: #569cd6; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+
+.waveform { height: 60px; background: #0d0d0d; border: 1px solid #3c3c3c; border-radius: 3px; overflow: hidden; }
+</style>
+
+<h2 class="sr-only">VISION-EDA Intelligent Design Cockpit — multi-tab RTL verification and optimization dashboard</h2>
+
+<div class="eda-root">
+  <div class="title-bar">
+    <div class="title-bar-brand">⚡ VISION-EDA</div>
+    <div class="title-bar-path" style="color:#9cdcfe">Automated_RTL_Optimization_Group</div>
+    <div class="title-bar-path">/ workspace / artix7_project</div>
+    <div class="title-bar-actions">
+      <div class="win-btn min"></div>
+      <div class="win-btn max"></div>
+      <div class="win-btn cls"></div>
+    </div>
+  </div>
+
+  <div class="menu-bar">
+    <div class="menu-item">File</div>
+    <div class="menu-item">Edit</div>
+    <div class="menu-item">View</div>
+    <div class="menu-item">Tools</div>
+    <div class="menu-item">Flow</div>
+    <div class="menu-item">Reports</div>
+    <div class="menu-item">Window</div>
+    <div class="menu-item">Help</div>
+  </div>
+
+  <div class="toolbar">
+    <span class="tb-label">RUN:</span>
+    <button class="tb-btn active" onclick="setTab('rtl')"><i class="ti ti-cpu" aria-hidden="true"></i>RTL Debug</button>
+    <button class="tb-btn" onclick="setTab('verify')"><i class="ti ti-test-pipe" aria-hidden="true"></i>Verify</button>
+    <button class="tb-btn" onclick="setTab('ppa')"><i class="ti ti-chart-bar" aria-hidden="true"></i>PPA</button>
+    <button class="tb-btn" onclick="setTab('power')"><i class="ti ti-bolt" aria-hidden="true"></i>Power</button>
+    <button class="tb-btn" onclick="setTab('paper')"><i class="ti ti-file-analytics" aria-hidden="true"></i>Export</button>
+    <div class="tb-sep"></div>
+    <span class="tb-label">TARGET:</span>
+    <select class="sidebar-select" style="width:160px; background:#3c3c3c; border:1px solid #555; color:#dcdcaa; font-family:monospace; font-size:11px; padding:4px 6px; border-radius:3px;">
+      <option>Artix-7 xc7a35t-1cpg236</option>
+      <option>Kintex-7 UltraScale+</option>
+      <option>Zynq-7000 SoC</option>
+    </select>
+    <div class="tb-sep"></div>
+    <span class="tb-label">LLM:</span>
+    <select class="sidebar-select" style="width:150px; background:#3c3c3c; border:1px solid #555; color:#9cdcfe; font-family:monospace; font-size:11px; padding:4px 6px; border-radius:3px;">
+      <option>Groq LLaMA 3.3 (85B)</option>
+      <option>DeepSeek-Coder-V2</option>
+    </select>
+  </div>
+
+  <div class="main-area">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-header"><i class="ti ti-folder-open" aria-hidden="true"></i>FLOW NAVIGATOR</div>
+        <div class="sidebar-body">
+          <div class="status-row"><span class="status-dot ok"></span>RTL Debug Agent</div>
+          <div class="status-row"><span class="status-dot ok"></span>Verification Agent</div>
+          <div class="status-row"><span class="status-dot warn"></span>Coverage Analysis</div>
+          <div class="status-row"><span class="status-dot ok"></span>PPA Predictor</div>
+          <div class="status-row"><span class="status-dot ok"></span>Optimization Agent</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header"><i class="ti ti-file-code" aria-hidden="true"></i>DESIGN SOURCES</div>
+        <div class="sidebar-body">
+          <div class="status-row"><i class="ti ti-file" style="font-size:12px; color:#dcdcaa;" aria-hidden="true"></i><span style="color:#dcdcaa">alu_32bit.v</span></div>
+          <div class="status-row"><i class="ti ti-file" style="font-size:12px; color:#dcdcaa;" aria-hidden="true"></i><span style="color:#dcdcaa">uart_ctrl.v</span></div>
+          <div class="status-row"><i class="ti ti-file" style="font-size:12px; color:#4ec9b0;" aria-hidden="true"></i><span>fifo_async.v</span></div>
+          <div class="status-row"><i class="ti ti-file" style="font-size:12px; color:#808080;" aria-hidden="true"></i><span style="color:#808080">fsm_ctrl.v</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header"><i class="ti ti-key" aria-hidden="true"></i>CREDENTIALS</div>
+        <div class="sidebar-body">
+          <div class="sidebar-label">Hardware LLM Token</div>
+          <input class="sidebar-input" type="password" value="sk-••••••••••••••••" />
+          <div class="sidebar-label" style="margin-top:4px">Host Endpoint</div>
+          <div style="font-size:10px; color:#4ec9b0; padding:3px 6px; background:#0d3331; border-radius:3px;">127.0.0.1:8080 ● LIVE</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header"><i class="ti ti-tool" aria-hidden="true"></i>EDA ENV STATUS</div>
+        <div class="sidebar-body">
+          <div class="status-row"><span class="status-dot ok"></span>iverilog v12.0</div>
+          <div class="status-row"><span class="status-dot ok"></span>Vivado 2024.1</div>
+          <div class="status-row"><span class="status-dot ok"></span>cocotb 1.8.1</div>
+          <div class="status-row"><span class="status-dot warn"></span>VCS (optional)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="tab-bar">
+        <div class="tab active" id="tab-rtl" onclick="setTab('rtl')"><i class="ti ti-bug" aria-hidden="true"></i>RTL SYNTAX & DEBUG</div>
+        <div class="tab" id="tab-verify" onclick="setTab('verify')"><i class="ti ti-test-pipe" aria-hidden="true"></i>VERIFICATION</div>
+        <div class="tab" id="tab-ppa" onclick="setTab('ppa')"><i class="ti ti-chart-bar" aria-hidden="true"></i>PPA ESTIMATION</div>
+        <div class="tab" id="tab-power" onclick="setTab('power')"><i class="ti ti-bolt" aria-hidden="true"></i>POWER GATING</div>
+        <div class="tab" id="tab-paper" onclick="setTab('paper')"><i class="ti ti-file-analytics" aria-hidden="true"></i>PAPER EXPORT</div>
+      </div>
+
+      <div class="workspace">
+
+        <!-- RTL TAB -->
+        <div class="tab-content active" id="content-rtl">
+          <div class="row2">
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-upload" aria-hidden="true"></i>DESIGN SOURCE MANAGER</div>
+              <div class="panel-body">
+                <div class="file-drop" onclick="sendPrompt('Upload and analyze a Verilog RTL file for VISION-EDA')">
+                  <div class="file-drop-icon"><i class="ti ti-file-code" aria-hidden="true"></i></div>
+                  <div class="file-drop-text">Drop target .v module here<br><span style="color:#569cd6; font-size:10px;">Click to browse</span></div>
+                </div>
+                <div style="margin-top:10px;">
+                  <div class="section-title">RTL Editor Console</div>
+                  <div class="code-area">
+                    <div class="code-line"><span class="ln">1</span><span class="cm">// VISION-EDA — alu_32bit.v loaded</span></div>
+                    <div class="code-line"><span class="ln">2</span><span class="kw">module</span> <span class="fn">alu_32bit</span> (</div>
+                    <div class="code-line"><span class="ln">3</span>&nbsp;&nbsp;<span class="kw">input</span> [<span class="num">31</span>:<span class="num">0</span>] <span class="var">A</span>, <span class="var">B</span>,</div>
+                    <div class="code-line"><span class="ln">4</span>&nbsp;&nbsp;<span class="kw">input</span> [<span class="num">3</span>:<span class="num">0</span>] <span class="var">ALU_ctrl</span>,</div>
+                    <div class="code-line"><span class="ln">5</span>&nbsp;&nbsp;<span class="kw">output reg</span> [<span class="num">31</span>:<span class="num">0</span>] <span class="var">result</span>,</div>
+                    <div class="code-line"><span class="ln">6</span>&nbsp;&nbsp;<span class="kw">output</span> <span class="var">zero_flag</span></div>
+                    <div class="code-line"><span class="ln">7</span>);</div>
+                    <div class="code-line"><span class="ln">8</span>&nbsp;&nbsp;<span class="kw">always</span> @(*) <span class="kw">begin</span></div>
+                    <div class="code-line"><span class="ln">9</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">case</span> (<span class="var">ALU_ctrl</span>)</div>
+                    <div class="code-line"><span class="ln">10</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="num">4'b0000</span>: <span class="var">result</span> = <span class="var">A</span> + <span class="var">B</span>;</div>
+                    <div class="code-line"><span class="ln">11</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="num">4'b0001</span>: <span class="var">result</span> = <span class="var">A</span> - <span class="var">B</span>;</div>
+                    <div class="code-line"><span class="ln">12</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">default</span>: <span class="var">result</span> = <span class="num">32'b0</span>;</div>
+                    <div class="code-line"><span class="ln">13</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">endcase</span></div>
+                    <div class="code-line"><span class="ln">14</span>&nbsp;&nbsp;<span class="kw">end</span></div>
+                    <div class="code-line"><span class="ln">15</span><span class="kw">endmodule</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-terminal" aria-hidden="true"></i>TCL CONSOLE / COMPILER FEEDBACK</div>
+              <div class="panel-body">
+                <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+                  <button class="run-btn" onclick="sendPrompt('Run RTL syntax check and compile using iverilog for alu_32bit.v')"><i class="ti ti-player-play" aria-hidden="true"></i>Run Synthesis</button>
+                  <button class="run-btn" style="background:#3c3c3c; border:1px solid #555; color:#9cdcfe;"><i class="ti ti-refresh" aria-hidden="true"></i>Re-Elaborate</button>
+                  <button class="run-btn" style="background:#3c3c3c; border:1px solid #555; color:#9cdcfe;"><i class="ti ti-bug" aria-hidden="true"></i>Debug Agent</button>
+                </div>
+                <div class="console-area">
+                  <div><span class="c-info">ℹ</span> <span class="c-cmd">iverilog -o sim.out alu_32bit.v</span></div>
+                  <div><span class="c-ok">✔</span> Compilation: PASS — 0 errors, 0 warnings</div>
+                  <div><span class="c-info">ℹ</span> Extracting RTL feature vector...</div>
+                  <div><span class="c-ok">✔</span> Token stream parsed — 247 tokens identified</div>
+                  <div><span class="c-warn">⚠</span> Latch inferred on line 12 — verify intent</div>
+                  <div><span class="c-ok">✔</span> Debug agent: no critical errors detected</div>
+                  <div><span style="color:#808080">──────────────────────────────────────</span></div>
+                  <div><span class="c-cmd">Vivado batch mode: xc7a35t synthesis pending...</span></div>
+                </div>
+                <div style="margin-top:10px;">
+                  <div class="section-title">Waveform Snapshot</div>
+                  <div class="waveform">
+                    <svg width="100%" height="60" xmlns="http://www.w3.org/2000/svg">
+                      <text x="6" y="14" fill="#808080" font-size="9" font-family="monospace">CLK</text>
+                      <polyline points="30,8 30,18 50,18 50,8 70,8 70,18 90,18 90,8 110,8 110,18 130,18 130,8 150,8 150,18 170,18 170,8 190,8 190,18 210,18 210,8 230,8 230,18" stroke="#007acc" stroke-width="1.5" fill="none"/>
+                      <text x="6" y="34" fill="#808080" font-size="9" font-family="monospace">A[3:0]</text>
+                      <polyline points="30,28 90,28 90,38 150,38 150,28 210,28" stroke="#4ec9b0" stroke-width="1.5" fill="none"/>
+                      <text x="6" y="54" fill="#808080" font-size="9" font-family="monospace">RES</text>
+                      <polyline points="30,50 70,50 70,44 110,44 110,50 170,50 170,44 210,44 210,50" stroke="#dcdcaa" stroke-width="1.5" fill="none"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric-card"><div class="metric-val">0</div><div class="metric-label">SYNTAX ERRORS</div></div>
+            <div class="metric-card"><div class="metric-val yellow">1</div><div class="metric-label">WARNINGS</div></div>
+            <div class="metric-card"><div class="metric-val green">247</div><div class="metric-label">TOKEN COUNT</div></div>
+            <div class="metric-card"><div class="metric-val green">PASS</div><div class="metric-label">COMPILATION</div></div>
+          </div>
+        </div>
+
+        <!-- VERIFY TAB -->
+        <div class="tab-content" id="content-verify">
+          <div class="metric-grid">
+            <div class="metric-card"><div class="metric-val green">94.2%</div><div class="metric-delta">▲ +4.8% Loop 3</div><div class="metric-label">BRANCH COVERAGE</div></div>
+            <div class="metric-card"><div class="metric-val green">96.0%</div><div class="metric-delta">▲ +3.9% Loop 3</div><div class="metric-label">STATEMENT COVERAGE</div></div>
+            <div class="metric-card"><div class="metric-val">3</div><div class="metric-label">FEEDBACK LOOPS</div></div>
+            <div class="metric-card"><div class="metric-val orange">2</div><div class="metric-delta" style="color:#dcdcaa">Uncovered paths</div><div class="metric-label">OPEN SCENARIOS</div></div>
+          </div>
+          <div class="row2">
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-test-pipe" aria-hidden="true"></i>COCOTB TESTBENCH GENERATOR</div>
+              <div class="panel-body">
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                  <button class="run-btn" onclick="sendPrompt('Generate a cocotb testbench for alu_32bit.v with comprehensive coverage')"><i class="ti ti-wand" aria-hidden="true"></i>Auto-Generate TB</button>
+                  <button class="run-btn" style="background:#3c3c3c; border:1px solid #555; color:#9cdcfe;"><i class="ti ti-player-play" aria-hidden="true"></i>Run VVP Sim</button>
+                </div>
+                <div class="code-area" style="height:180px;">
+                  <div class="code-line"><span class="ln">1</span><span class="cm"># Auto-generated by VISION-EDA Coverage Agent</span></div>
+                  <div class="code-line"><span class="ln">2</span><span class="kw">import</span> <span class="fn">cocotb</span></div>
+                  <div class="code-line"><span class="ln">3</span><span class="kw">from</span> <span class="fn">cocotb.triggers</span> <span class="kw">import</span> <span class="var">RisingEdge</span></div>
+                  <div class="code-line"><span class="ln">4</span></div>
+                  <div class="code-line"><span class="ln">5</span><span class="fn">@cocotb.test</span>()</div>
+                  <div class="code-line"><span class="ln">6</span><span class="kw">async def</span> <span class="fn">test_alu_add</span>(dut):</div>
+                  <div class="code-line"><span class="ln">7</span>&nbsp;&nbsp;dut.A.<span class="fn">value</span> = <span class="num">0xA5B6</span></div>
+                  <div class="code-line"><span class="ln">8</span>&nbsp;&nbsp;dut.B.<span class="fn">value</span> = <span class="num">0x1234</span></div>
+                  <div class="code-line"><span class="ln">9</span>&nbsp;&nbsp;dut.ALU_ctrl.<span class="fn">value</span> = <span class="num">0b0000</span></div>
+                  <div class="code-line"><span class="ln">10</span>&nbsp;&nbsp;<span class="kw">await</span> <span class="fn">RisingEdge</span>(dut.clk)</div>
+                  <div class="code-line"><span class="ln">11</span>&nbsp;&nbsp;<span class="kw">assert</span> dut.result.<span class="fn">value</span> == <span class="num">0xB7EA</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-chart-line" aria-hidden="true"></i>COVERAGE CONVERGENCE CHART</div>
+              <div class="panel-body">
+                <div class="section-title">Multi-Agent Feedback Loop Tracking</div>
+                <div style="padding:8px 0; position:relative;">
+                  <svg width="100%" height="150" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="40" y1="10" x2="40" y2="130" stroke="#3c3c3c" stroke-width="1"/>
+                    <line x1="40" y1="130" x2="320" y2="130" stroke="#3c3c3c" stroke-width="1"/>
+                    <line x1="40" y1="50" x2="320" y2="50" stroke="#3c3c3c" stroke-width="0.5" stroke-dasharray="4,4"/>
+                    <text x="32" y="54" fill="#f44747" font-size="8" text-anchor="end" font-family="monospace">90%</text>
+                    <line x1="40" y1="50" x2="320" y2="50" stroke="#f44747" stroke-width="1" stroke-dasharray="4,3" opacity="0.6"/>
+                    <text x="32" y="133" fill="#808080" font-size="8" text-anchor="end" font-family="monospace">60%</text>
+                    <text x="32" y="80" fill="#808080" font-size="8" text-anchor="end" font-family="monospace">80%</text>
+                    <line x1="40" y1="106" x2="320" y2="106" stroke="#3c3c3c" stroke-width="0.5" stroke-dasharray="2,4"/>
+                    <polyline points="40,106 130,62 220,37 310,19" stroke="#4ec9b0" stroke-width="2" fill="none"/>
+                    <circle cx="40" cy="106" r="4" fill="#4ec9b0"/><circle cx="130" cy="62" r="4" fill="#4ec9b0"/>
+                    <circle cx="220" cy="37" r="4" fill="#4ec9b0"/><circle cx="310" cy="19" r="4" fill="#4ec9b0"/>
+                    <polyline points="40,90 130,50 220,26 310,14" stroke="#569cd6" stroke-width="2" fill="none"/>
+                    <circle cx="40" cy="90" r="4" fill="#569cd6"/><circle cx="130" cy="50" r="4" fill="#569cd6"/>
+                    <circle cx="220" cy="26" r="4" fill="#569cd6"/><circle cx="310" cy="14" r="4" fill="#569cd6"/>
+                    <text x="40" y="143" fill="#808080" font-size="8" text-anchor="middle" font-family="monospace">Init</text>
+                    <text x="130" y="143" fill="#808080" font-size="8" text-anchor="middle" font-family="monospace">Loop 1</text>
+                    <text x="220" y="143" fill="#808080" font-size="8" text-anchor="middle" font-family="monospace">Loop 2</text>
+                    <text x="310" y="143" fill="#808080" font-size="8" text-anchor="middle" font-family="monospace">Loop 3</text>
+                  </svg>
+                  <div class="chart-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:#4ec9b0"></div>Branch Coverage</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#569cd6"></div>Statement Coverage</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#f44747; opacity:0.7;"></div>90% Threshold</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><i class="ti ti-list-check" aria-hidden="true"></i>MULTI-AGENT STATUS BOARD</div>
+            <div class="panel-body">
+              <div class="row3">
+                <div class="agent-card">
+                  <div class="agent-name"><i class="ti ti-bug" style="font-size:12px" aria-hidden="true"></i> RTL Debug Agent</div>
+                  <div class="agent-status"><span class="badge badge-ok">PASS</span> 0 syntax errors found</div>
+                </div>
+                <div class="agent-card">
+                  <div class="agent-name"><i class="ti ti-test-pipe" style="font-size:12px" aria-hidden="true"></i> Verification Agent</div>
+                  <div class="agent-status"><span class="badge badge-ok">DONE</span> TB generated & executed</div>
+                </div>
+                <div class="agent-card">
+                  <div class="agent-name"><i class="ti ti-chart-donut" style="font-size:12px" aria-hidden="true"></i> Coverage Agent</div>
+                  <div class="agent-status"><span class="badge badge-wait">94.2%</span> Above 90% threshold</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PPA TAB -->
+        <div class="tab-content" id="content-ppa">
+          <div class="metric-grid">
+            <div class="metric-card"><div class="metric-val">410</div><div class="metric-delta" style="color:#4ec9b0">▼ -70 LUTs vs baseline</div><div class="metric-label">PREDICTED LUTs</div></div>
+            <div class="metric-card"><div class="metric-val">210</div><div class="metric-delta">= No change</div><div class="metric-label">FLIP-FLOPS</div></div>
+            <div class="metric-card"><div class="metric-val orange">112</div><div class="metric-delta" style="color:#4ec9b0">▼ -48mW optimized</div><div class="metric-label">DYNAMIC POWER (mW)</div></div>
+            <div class="metric-card"><div class="metric-val green">97.3%</div><div class="metric-delta">R² Score</div><div class="metric-label">ML ACCURACY</div></div>
+          </div>
+          <div class="row2">
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-chart-bar" aria-hidden="true"></i>PPA PROFILER — BASELINE vs OPTIMIZED</div>
+              <div class="panel-body">
+                <div class="chart-area">
+                  <div class="chart-bars">
+                    <div class="bar-group">
+                      <div class="bars">
+                        <div class="bar" style="height:95px; background:#6b9cce;" title="Baseline: 480"></div>
+                        <div class="bar" style="height:81px; background:#4ec9b0;" title="Optimized: 410"></div>
+                      </div>
+                      <div class="bar-label">LUTs</div>
+                    </div>
+                    <div class="bar-group">
+                      <div class="bars">
+                        <div class="bar" style="height:42px; background:#6b9cce;" title="Baseline: 210"></div>
+                        <div class="bar" style="height:42px; background:#4ec9b0;" title="Optimized: 210"></div>
+                      </div>
+                      <div class="bar-label">Flip-Flops</div>
+                    </div>
+                    <div class="bar-group">
+                      <div class="bars">
+                        <div class="bar" style="height:19px; background:#6b9cce;" title="Baseline: 95mW"></div>
+                        <div class="bar" style="height:19px; background:#4ec9b0;" title="Optimized: 95mW"></div>
+                      </div>
+                      <div class="bar-label">Static (mW)</div>
+                    </div>
+                    <div class="bar-group">
+                      <div class="bars">
+                        <div class="bar" style="height:32px; background:#6b9cce;" title="Baseline: 160mW"></div>
+                        <div class="bar" style="height:22px; background:#4ec9b0;" title="Optimized: 112mW"></div>
+                      </div>
+                      <div class="bar-label">Dynamic (mW)</div>
+                    </div>
+                  </div>
+                  <div class="chart-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:#6b9cce"></div>Baseline</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#4ec9b0"></div>VISION-EDA Optimized</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-brain" aria-hidden="true"></i>ML REGRESSION ESTIMATOR (RF + XGBoost)</div>
+              <div class="panel-body">
+                <div class="section-title">Actual vs Predicted LUTs Scatter</div>
+                <div class="scatter-area">
+                  <svg width="100%" height="170" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="40" y1="10" x2="40" y2="145" stroke="#3c3c3c" stroke-width="1"/>
+                    <line x1="40" y1="145" x2="290" y2="145" stroke="#3c3c3c" stroke-width="1"/>
+                    <line x1="40" y1="145" x2="290" y2="10" stroke="#808080" stroke-width="1" stroke-dasharray="4,3"/>
+                    <circle cx="55" cy="138" r="5" fill="#dcdcaa" opacity="0.9"/>
+                    <circle cx="100" cy="118" r="5" fill="#dcdcaa" opacity="0.9"/>
+                    <circle cx="140" cy="104" r="5" fill="#dcdcaa" opacity="0.9"/>
+                    <circle cx="185" cy="80" r="5" fill="#dcdcaa" opacity="0.9"/>
+                    <circle cx="245" cy="45" r="5" fill="#dcdcaa" opacity="0.9"/>
+                    <text x="33" y="148" fill="#808080" font-size="8" text-anchor="end" font-family="monospace">80</text>
+                    <text x="33" y="110" fill="#808080" font-size="8" text-anchor="end" font-family="monospace">140</text>
+                    <text x="33" y="45" fill="#808080" font-size="8" text-anchor="end" font-family="monospace">200</text>
+                    <text x="55" y="160" fill="#808080" font-size="8" text-anchor="middle" font-family="monospace">84</text>
+                    <text x="140" y="160" fill="#808080" font-size="8" text-anchor="middle" font-family="monospace">118</text>
+                    <text x="245" y="160" fill="#808080" font-size="8" text-anchor="middle" font-family="monospace">205</text>
+                    <text x="165" y="168" fill="#808080" font-size="8" text-anchor="middle" font-family="monospace">Actual LUTs (Vivado)</text>
+                  </svg>
+                </div>
+                <div class="chart-legend">
+                  <div class="legend-item"><div class="legend-dot" style="background:#dcdcaa; border-radius:50%"></div>Benchmark Sample</div>
+                  <div class="legend-item"><div class="legend-dot" style="background:#808080"></div>Ideal Correlation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- POWER TAB -->
+        <div class="tab-content" id="content-power">
+          <div class="metric-grid">
+            <div class="metric-card"><div class="metric-val green">30%</div><div class="metric-delta" style="color:#4ec9b0">Dynamic power saved</div><div class="metric-label">CLOCK GATING SAVINGS</div></div>
+            <div class="metric-card"><div class="metric-val green">18%</div><div class="metric-delta" style="color:#4ec9b0">Data switching reduced</div><div class="metric-label">OPERAND ISOLATION</div></div>
+            <div class="metric-card"><div class="metric-val orange">48 mW</div><div class="metric-delta">Total reduction</div><div class="metric-label">POWER DELTA</div></div>
+            <div class="metric-card"><div class="metric-val">ICG</div><div class="metric-delta" style="color:#dcdcaa">+ Data Gate</div><div class="metric-label">STRATEGIES APPLIED</div></div>
+          </div>
+          <div class="row2">
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-settings" aria-hidden="true"></i>OPTIMIZATION CONTROLS</div>
+              <div class="panel-body" style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <input type="checkbox" checked id="icg" style="accent-color:#007acc;"/>
+                  <label for="icg" style="font-size:11px; color:#9cdcfe; cursor:pointer;">Enable Clock Gating (ICG Map)</label>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <input type="checkbox" checked id="odg" style="accent-color:#007acc;"/>
+                  <label for="odg" style="font-size:11px; color:#9cdcfe; cursor:pointer;">Operand Isolation / Data Gating</label>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <input type="checkbox" id="multi" style="accent-color:#007acc;"/>
+                  <label for="multi" style="font-size:11px; color:#9cdcfe; cursor:pointer;">Multi-Voltage Domain Gating</label>
+                </div>
+                <div style="margin-top:8px; display:flex; gap:6px;">
+                  <button class="run-btn orange" onclick="sendPrompt('Inject clock gating and operand isolation optimizations into the RTL design')"><i class="ti ti-bolt" aria-hidden="true"></i>Inject Optimizations</button>
+                  <button class="run-btn" style="background:#3c3c3c; border:1px solid #555; color:#9cdcfe;"><i class="ti ti-eye" aria-hidden="true"></i>Preview AST Diff</button>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-chart-bar" aria-hidden="true"></i>DYNAMIC POWER — BENCHMARK COMPARISON</div>
+              <div class="panel-body">
+                <div class="chart-area">
+                  <div class="chart-bars" style="gap:12px;">
+                    <div class="bar-group"><div class="bars">
+                        <div class="bar" style="height:80px; background:#6b9cce;" title="ALU 0.52W"></div>
+                        <div class="bar" style="height:68px; background:#4ec9b0;" title="ALU 0.44W"></div>
+                    </div><div class="bar-label">ALU</div></div>
+                    <div class="bar-group"><div class="bars">
+                        <div class="bar" style="height:52px; background:#6b9cce;" title="Ctr 0.34W"></div>
+                        <div class="bar" style="height:46px; background:#4ec9b0;" title="Ctr 0.30W"></div>
+                    </div><div class="bar-label">Counter</div></div>
+                    <div class="bar-group"><div class="bars">
+                        <div class="bar" style="height:94px; background:#6b9cce;" title="UART 0.61W"></div>
+                        <div class="bar" style="height:82px; background:#4ec9b0;" title="UART 0.53W"></div>
+                    </div><div class="bar-label">UART</div></div>
+                    <div class="bar-group"><div class="bars">
+                        <div class="bar" style="height:110px; background:#6b9cce;" title="FIFO 0.71W"></div>
+                        <div class="bar" style="height:86px; background:#4ec9b0;" title="FIFO 0.56W"></div>
+                    </div><div class="bar-label">FIFO</div></div>
+                    <div class="bar-group"><div class="bars">
+                        <div class="bar" style="height:66px; background:#6b9cce;" title="FSM 0.43W"></div>
+                        <div class="bar" style="height:60px; background:#4ec9b0;" title="FSM 0.39W"></div>
+                    </div><div class="bar-label">FSM</div></div>
+                  </div>
+                  <div class="chart-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background:#6b9cce"></div>Baseline (W)</div>
+                    <div class="legend-item"><div class="legend-dot" style="background:#4ec9b0"></div>VISION-EDA Optimized (W)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><i class="ti ti-file-code" aria-hidden="true"></i>AST MUTATION PREVIEW — CLOCK GATING INJECTION</div>
+            <div class="panel-body">
+              <div class="row2">
+                <div>
+                  <div class="section-title" style="color:#f44747;">Before — Baseline RTL</div>
+                  <div class="code-area" style="height:110px;">
+                    <div class="code-line"><span class="ln">1</span><span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span></div>
+                    <div class="code-line"><span class="ln">2</span>&nbsp;&nbsp;<span class="var">data_out</span> &lt;= <span class="var">data_in</span>;</div>
+                    <div class="code-line"><span class="ln">3</span>&nbsp;&nbsp;<span class="var">accum</span> &lt;= <span class="var">accum</span> + <span class="var">delta</span>;</div>
+                    <div class="code-line"><span class="ln">4</span><span class="kw">end</span></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="section-title" style="color:#4ec9b0;">After — ICG Injected</div>
+                  <div class="code-area" style="height:110px;">
+                    <div class="code-line"><span class="ln">1</span><span class="kw">assign</span> <span class="var">clk_en</span> = (<span class="var">valid</span> &amp; ~<span class="var">stall</span>);</div>
+                    <div class="code-line"><span class="ln">2</span><span class="cm">// ICG cell inserted by VISION-EDA</span></div>
+                    <div class="code-line"><span class="ln">3</span><span class="kw">always</span> @(<span class="kw">posedge</span> gated_clk) <span class="kw">begin</span></div>
+                    <div class="code-line"><span class="ln">4</span>&nbsp;&nbsp;<span class="kw">if</span> (<span class="var">clk_en</span>) <span class="var">data_out</span> &lt;= <span class="var">data_in</span>;</div>
+                    <div class="code-line"><span class="ln">5</span><span class="kw">end</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAPER EXPORT TAB -->
+        <div class="tab-content" id="content-paper">
+          <div style="background:#2d2d2d; border:1px solid #3c3c3c; border-radius:4px; padding:12px; display:flex; align-items:center; gap:10px;">
+            <i class="ti ti-info-circle" style="font-size:16px; color:#569cd6;" aria-hidden="true"></i>
+            <span style="font-size:11px; color:#9cdcfe;">IEEE Publication Export Mode — high-contrast Serif figures for camera-ready submission. All charts use plotly_white template with annotated axes.</span>
+          </div>
+          <div class="row3">
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-chart-bar" aria-hidden="true"></i>FIG A — POWER DELTA</div>
+              <div class="panel-body" style="text-align:center;">
+                <div style="font-size:10px; color:#808080; margin-bottom:8px;">Dynamic Power Dissipation Comparison</div>
+                <button class="run-btn" style="margin:0 auto;" onclick="sendPrompt('Export Figure A: Power optimization bar chart as high-res IEEE publication figure')"><i class="ti ti-download" aria-hidden="true"></i>Export PNG</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-chart-dots" aria-hidden="true"></i>FIG B — ML SCATTER</div>
+              <div class="panel-body" style="text-align:center;">
+                <div style="font-size:10px; color:#808080; margin-bottom:8px;">Regressor Accuracy Profile</div>
+                <button class="run-btn" style="margin:0 auto;" onclick="sendPrompt('Export Figure B: ML estimator scatter plot as IEEE-formatted figure')"><i class="ti ti-download" aria-hidden="true"></i>Export PNG</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-header"><i class="ti ti-chart-line" aria-hidden="true"></i>FIG C — COVERAGE</div>
+              <div class="panel-body" style="text-align:center;">
+                <div style="font-size:10px; color:#808080; margin-bottom:8px;">Coverage Convergence Path</div>
+                <button class="run-btn" style="margin:0 auto;" onclick="sendPrompt('Export Figure C: Coverage convergence chart as IEEE publication figure')"><i class="ti ti-download" aria-hidden="true"></i>Export PNG</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><i class="ti ti-table" aria-hidden="true"></i>PERFORMANCE SUMMARY TABLE — IEEE FORMAT</div>
+            <div class="panel-body">
+              <table style="width:100%; font-size:11px; border-collapse:collapse; font-family:monospace;">
+                <thead>
+                  <tr style="background:#2d2d2d; color:#569cd6; border-bottom:1px solid #555;">
+                    <th style="padding:7px 10px; text-align:left;">Benchmark</th>
+                    <th style="padding:7px 10px;">Baseline LUTs</th>
+                    <th style="padding:7px 10px;">Opt. LUTs</th>
+                    <th style="padding:7px 10px;">Baseline (W)</th>
+                    <th style="padding:7px 10px;">Opt. (W)</th>
+                    <th style="padding:7px 10px;">Coverage</th>
+                    <th style="padding:7px 10px; color:#4ec9b0;">ΔPPA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid #3c3c3c;"><td style="padding:6px 10px; color:#dcdcaa;">ALU</td><td style="padding:6px 10px; text-align:center;">480</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">410</td><td style="padding:6px 10px; text-align:center;">0.52</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">0.44</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">94.2%</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">-15.4%</td></tr>
+                  <tr style="border-bottom:1px solid #3c3c3c;"><td style="padding:6px 10px; color:#dcdcaa;">Counter</td><td style="padding:6px 10px; text-align:center;">210</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">188</td><td style="padding:6px 10px; text-align:center;">0.34</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">0.30</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">96.0%</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">-11.8%</td></tr>
+                  <tr style="border-bottom:1px solid #3c3c3c;"><td style="padding:6px 10px; color:#dcdcaa;">UART</td><td style="padding:6px 10px; text-align:center;">374</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">310</td><td style="padding:6px 10px; text-align:center;">0.61</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">0.53</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">94.8%</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">-13.1%</td></tr>
+                  <tr style="border-bottom:1px solid #3c3c3c;"><td style="padding:6px 10px; color:#dcdcaa;">FIFO</td><td style="padding:6px 10px; text-align:center;">512</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">420</td><td style="padding:6px 10px; text-align:center;">0.71</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">0.56</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">95.1%</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">-21.1%</td></tr>
+                  <tr><td style="padding:6px 10px; color:#dcdcaa;">FSM</td><td style="padding:6px 10px; text-align:center;">265</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">232</td><td style="padding:6px 10px; text-align:center;">0.43</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">0.39</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">93.7%</td><td style="padding:6px 10px; text-align:center; color:#4ec9b0;">-9.3%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="sb-item"><i class="ti ti-cpu" style="font-size:12px;" aria-hidden="true"></i>Artix-7 xc7a35t-1</div>
+    <div class="sb-item"><i class="ti ti-git-branch" style="font-size:12px;" aria-hidden="true"></i>main</div>
+    <div class="sb-item"><i class="ti ti-circle-check" style="font-size:12px;" aria-hidden="true"></i>Vivado: MAPPED</div>
+    <div class="sb-item"><i class="ti ti-circle-check" style="font-size:12px;" aria-hidden="true"></i>iverilog: ACTIVE</div>
+    <div class="sb-item" style="margin-left:auto;"><i class="ti ti-clock" style="font-size:12px;" aria-hidden="true"></i>Last run: 09:42:17</div>
+    <div class="sb-item"><i class="ti ti-server" style="font-size:12px;" aria-hidden="true"></i>127.0.0.1:8080</div>
+  </div>
+</div>
+
+<script>
+function setTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tb-btn').forEach(b => b.classList.remove('active'));
+  const t = document.getElementById('tab-' + name);
+  const c = document.getElementById('content-' + name);
+  if (t) t.classList.add('active');
+  if (c) c.classList.add('active');
+}
+</script>

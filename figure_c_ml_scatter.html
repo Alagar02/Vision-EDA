@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fig. C — ML Estimator Accuracy | VISION-EDA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #151515;
+    color: #d4d4d4;
+    font-family: 'Consolas', 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+  }
+  .page-header {
+    width: 100%;
+    max-width: 860px;
+    background: #252526;
+    border-bottom: 2px solid #007acc;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 4px 4px 0 0;
+  }
+  .brand { color: #ff6600; font-weight: bold; font-size: 12px; letter-spacing: 1px; }
+  .card {
+    width: 100%;
+    max-width: 860px;
+    background: #1e1e1e;
+    border: 1px solid #3c3c3c;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    padding: 28px 32px 32px;
+  }
+  .fig-eyebrow { font-size: 10px; color: #569cd6; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; }
+  .fig-title { font-size: 16px; font-weight: bold; color: #ffffff; margin-bottom: 4px; font-family: 'Times New Roman', serif; }
+  .fig-sub { font-size: 12px; color: #808080; margin-bottom: 22px; font-family: 'Times New Roman', serif; font-style: italic; }
+  .legend-row { display: flex; gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #9cdcfe; font-family: 'Times New Roman', serif; }
+  .leg-box { width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0; }
+  .leg-circle { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .chart-wrap {
+    position: relative; width: 100%; height: 360px;
+    background: #141414; border: 1px solid #2d2d2d; border-radius: 4px; padding: 16px 12px 12px;
+  }
+  .divider { border: none; border-top: 1px solid #2d2d2d; margin: 22px 0 18px; }
+  .delta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .delta-card { background: #252526; border: 1px solid #3c3c3c; border-radius: 4px; padding: 12px 14px; }
+  .delta-label { font-size: 10px; color: #808080; letter-spacing: 0.5px; margin-bottom: 5px; text-transform: uppercase; }
+  .delta-val { font-size: 22px; font-weight: bold; color: #4ec9b0; }
+  .delta-val.neutral { color: #dcdcaa; }
+  .delta-note { font-size: 10px; color: #569cd6; margin-top: 3px; }
+  .footnote { margin-top: 18px; font-size: 10px; color: #555; text-align: center; font-family: 'Times New Roman', serif; font-style: italic; }
+  .r2-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #0d3331; border: 1px solid #1e5c58; border-radius: 4px;
+    padding: 6px 12px; font-size: 13px; color: #4ec9b0;
+    font-family: 'Times New Roman', serif; margin-bottom: 18px;
+  }
+  .r2-badge strong { color: #4ec9b0; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="brand">⚡ VISION-EDA</span>
+  <span style="color:#9cdcfe; font-size:11px;">Figure C &nbsp;|&nbsp; ML Estimator Regression Accuracy</span>
+  <span style="font-size:10px; color:#555;">VISION-EDA Publication Export</span>
+</div>
+
+<div class="card">
+  <div class="fig-eyebrow">Figure C — Fast ML Regressor Prediction Profile</div>
+  <div class="fig-title">ML estimator accuracy — actual vs predicted LUT resource count</div>
+  <div class="fig-sub">Random Forest + XGBoost ensemble trained on structural RTL feature vectors (register count, MUX ratio, arithmetic density)</div>
+
+  <div class="r2-badge">
+    R² Correlation Score: <strong>0.973</strong> &nbsp;|&nbsp; Near-perfect fit across all five benchmark circuits
+  </div>
+
+  <div class="legend-row">
+    <div class="legend-item"><div class="leg-circle" style="background:#dcdcaa;"></div>Benchmark sample point</div>
+    <div class="legend-item"><div class="leg-box" style="background:#555; border: 1px dashed #888;"></div>Ideal 1:1 correlation</div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="chartC" role="img"
+      aria-label="Scatter plot of actual vs predicted LUT counts. Points at (84,80), (95,91), (118,113), (152,146), (205,197) follow a near-perfect diagonal trend.">
+      Samples: actual 84 predicted 80; 95→91; 118→113; 152→146; 205→197. Near-ideal linear fit, R²=0.973.
+    </canvas>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="delta-grid">
+    <div class="delta-card">
+      <div class="delta-label">R² score</div>
+      <div class="delta-val">0.973</div>
+      <div class="delta-note">Near-perfect linear fit</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Max deviation</div>
+      <div class="delta-val neutral">8 LUTs</div>
+      <div class="delta-note">Largest single error</div>
+    </div>
+    <div class="delta-card">
+      <div class="delta-label">Models used</div>
+      <div class="delta-val neutral">RF + XGB</div>
+      <div class="delta-note">Ensemble regressor</div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    Fig. C — VISION-EDA: Verification and Intelligent Optimization System for EDA &nbsp;|&nbsp; Features: register count, MUX ratio, arithmetic unit density &nbsp;|&nbsp; Target: Artix-7
+  </div>
+</div>
+
+<script>
+const GRID = 'rgba(255,255,255,0.06)';
+const TX   = '#808080';
+
+const benchmarkNames = ['ALU', 'Counter', 'UART', 'FIFO', 'FSM'];
+const scatterData = [
+  {x: 84,  y: 80,  name: 'ALU'},
+  {x: 95,  y: 91,  name: 'Counter'},
+  {x: 118, y: 113, name: 'UART'},
+  {x: 152, y: 146, name: 'FIFO'},
+  {x: 205, y: 197, name: 'FSM'}
+];
+
+new Chart(document.getElementById('chartC'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      {
+        label: 'Benchmark sample',
+        data: scatterData,
+        backgroundColor: '#dcdcaa',
+        borderColor: '#b8b850',
+        borderWidth: 1.5,
+        pointRadius: 9,
+        pointHoverRadius: 12,
+        pointStyle: 'circle'
+      },
+      {
+        label: 'Ideal 1:1 correlation',
+        type: 'line',
+        data: [{x: 65, y: 65}, {x: 225, y: 225}],
+        borderColor: '#888880',
+        borderDash: [7, 5],
+        borderWidth: 1.5,
+        pointRadius: 0,
+        fill: false
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#252526',
+        borderColor: '#3c3c3c',
+        borderWidth: 1,
+        titleColor: '#dcdcaa',
+        bodyColor: '#d4d4d4',
+        padding: 10,
+        callbacks: {
+          title: items => {
+            const d = items[0].raw;
+            if (d && d.name) return d.name;
+            return '';
+          },
+          label: ctx => {
+            const d = ctx.raw;
+            if (d && d.name) {
+              return [
+                '  Actual LUTs:    ' + d.x,
+                '  Predicted LUTs: ' + d.y,
+                '  Error: ' + Math.abs(d.x - d.y) + ' LUTs'
+              ];
+            }
+            return '';
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        min: 65,
+        max: 225,
+        grid: { color: GRID },
+        ticks: { color: TX, font: { size: 12, family: 'Times New Roman, serif' } },
+        title: { display: true, text: 'Actual LUTs — Vivado physical synthesis', color: '#569cd6', font: { size: 12, family: 'Times New Roman, serif' } }
+      },
+      y: {
+        min: 65,
+        max: 215,
+        grid: { color: GRID },
+        ticks: { color: TX, font: { size: 12, family: 'Times New Roman, serif' } },
+        title: { display: true, text: 'Predicted LUTs — VISION-EDA fast regressor', color: '#569cd6', font: { size: 12, family: 'Times New Roman, serif' } }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
